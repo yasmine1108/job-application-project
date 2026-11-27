@@ -40,3 +40,8 @@ debug_*.txt
 .DS_Store
 Thumbs.db
 .env.local
+
+# Personal data (kept locally only)
+data/cv/
+data/profiles/
+data/cover_letters/
