@@ -2,19 +2,52 @@
 
 Pipeline de bout en bout qui automatise la recherche d'emploi : extraction du profil candidat depuis un CV, scraping d'offres sur plusieurs plateformes (LinkedIn et Tanitjobs), matching intelligent via LLM, génération de lettres de motivation personnalisées, et candidature automatique.
 
+# Automated Job Application Pipeline
+
+**English summary** (detailed documentation in French below)
+
+An end-to-end pipeline that automates the job search, built during my summer 2026 internship at OneTech:
+
+1. **CV extraction**: parses a CV (PDF, DOCX or image) into a structured JSON profile using LLM structured output with Pydantic models.
+2. **Job scraping**: collects job offers from LinkedIn and Tanitjobs with Playwright and the Chrome DevTools Protocol.
+3. **Matching**: applies deterministic filters first (offer status, language, location, preferences) to reduce LLM calls, then has an LLM score each remaining offer on skills, experience and education.
+4. **Cover letters**: generates a tailored cover letter for each offer, in the language of the posting.
+5. **Auto-apply**: fills in and submits application forms, with a `dry_run` mode for testing without submitting.
+
+**Technical highlights:** a provider-agnostic LLM layer with automatic fallback between Groq and Gemini when one is rate-limited, a Streamlit interface, and unit and integration tests.
+
+**Stack:** Python, Playwright, Pydantic, Streamlit, Groq and Gemini APIs.
+![Streamlit interface](Screenshot.png)
+---
+
 ## Table des matières
 
-- [Vue d'ensemble](#vue-densemble)
-- [Architecture du projet](#architecture-du-projet)
-- [Fonctionnement du pipeline](#fonctionnement-du-pipeline)
-- [Description des modules](#description-des-modules)
-- [Modèles de données](#modèles-de-données)
-- [Prérequis](#prérequis)
-- [Installation](#installation)
-- [Configuration](#configuration)
-- [Utilisation](#utilisation)
-- [Format des sorties](#format-des-sorties)
-- [Limitations connues](#limitations-connues)
+- [Pipeline Automatisé de Candidatures (Job Application Pipeline)](#pipeline-automatisé-de-candidatures-job-application-pipeline)
+- [Automated Job Application Pipeline](#automated-job-application-pipeline)
+  - [](#)
+  - [Table des matières](#table-des-matières)
+  - [Vue d'ensemble](#vue-densemble)
+  - [Architecture du projet](#architecture-du-projet)
+  - [Fonctionnement du pipeline](#fonctionnement-du-pipeline)
+  - [Description des modules](#description-des-modules)
+    - [`cv_parser.py`](#cv_parserpy)
+    - [`cv_extractor.py`](#cv_extractorpy)
+    - [`models.py`](#modelspy)
+    - [`country_normalize.py`](#country_normalizepy)
+    - [`matcher.py`](#matcherpy)
+    - [`cover_letter.py`](#cover_letterpy)
+    - [`tanitjobs.py`](#tanitjobspy)
+    - [`linkedin.py`](#linkedinpy)
+    - [`application_logging.py`](#application_loggingpy)
+    - [`pipeline.py`](#pipelinepy)
+  - [Modèles de données](#modèles-de-données)
+  - [Prérequis](#prérequis)
+  - [Installation](#installation)
+  - [Configuration](#configuration)
+  - [Configuration des LLM](#configuration-des-llm)
+  - [Utilisation](#utilisation)
+  - [Format des sorties](#format-des-sorties)
+  - [Limitations connues](#limitations-connues)
 
 ## Vue d'ensemble
 
